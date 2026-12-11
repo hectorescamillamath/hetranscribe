@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HE Transcribe — Manual de uso</title>
+<link rel="icon" href="imagenes/logo.png">
+<style>
+  :root { --fondo:#1b1c21; --panel:#23252b; --borde:#3a3d4a; --texto:#e3e5ec; --suave:#a9adbb; --rojo:#c62a2f; --azul:#6aa8ec; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto); font:16px/1.65 "Segoe UI", system-ui, sans-serif; }
+  header { background:linear-gradient(90deg,#8f1d22,var(--rojo)); padding:10px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header a { color:#fff; text-decoration:none; font-weight:600; }
+  header .sep { flex:1; }
+  main { max-width:960px; margin:0 auto; padding:24px 22px 60px; }
+  h1,h2,h3 { line-height:1.25; scroll-margin-top:16px; }
+  h2 { margin-top:2.2em; padding-bottom:.3em; border-bottom:1px solid var(--borde); }
+  a { color:var(--azul); }
+  img { max-width:100%; border-radius:8px; }
+  hr { border:0; border-top:1px solid var(--borde); margin:24px 0; }
+  code { background:#2b2d35; padding:.1em .35em; border-radius:4px; font-size:.92em; }
+  pre code { display:block; padding:12px; overflow:auto; }
+  table { border-collapse:collapse; width:100%; margin:14px 0; display:block; overflow-x:auto; }
+  th,td { border:1px solid var(--borde); padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:#2b2d35; }
+  tr:nth-child(even) td { background:#202127; }
+  blockquote { margin:16px 0; padding:8px 16px; border-left:4px solid var(--rojo); background:var(--panel); color:#d3d6df; border-radius:0 6px 6px 0; }
+  p[align="center"] a b { display:inline-block; background:var(--rojo); color:#fff; padding:12px 22px; border-radius:8px; font-size:1.08em; }
+  p[align="center"] a:has(b) { text-decoration:none; }
+  #cargando { color:var(--suave); text-align:center; padding:60px 0; }
+</style>
+</head>
+<body>
+<header>
+  <a href="https://hectorescamillamath.github.io/indice/">← Portal de herramientas</a>
+  <span class="sep"></span>
+  <a href="https://github.com/hectorescamillamath/hetranscribe">Ver en GitHub</a>
+</header>
+<main id="contenido"><p id="cargando">Cargando el manual…</p></main>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script>
+/* El manual se escribe una sola vez en README.md; esta página lo muestra con el mismo contenido. */
+const slug = t => t.trim().toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s/g, '-');
+fetch('README.md?v=' + Date.now()).then(r => r.text()).then(md => {
+  const main = document.getElementById('contenido');
+  main.innerHTML = marked.parse(md);
+  const usados = {};
+  main.querySelectorAll('h1,h2,h3,h4').forEach(h => {
+    let id = slug(h.textContent);
+    if (usados[id] !== undefined) { usados[id]++; id += '-' + usados[id]; } else usados[id] = 0;
+    h.id = id;
+  });
+  const t = main.querySelector('h1');
+  if (t) document.title = t.textContent;
+  if (location.hash) { const d = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d) d.scrollIntoView(); }
+}).catch(() => {
+  document.getElementById('contenido').innerHTML = '<p>No se pudo cargar el manual. <a href="https://github.com/hectorescamillamath/hetranscribe#readme">Ábrelo en GitHub</a>.</p>';
+});
+</script>
+</body>
+</html>
